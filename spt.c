@@ -4,6 +4,9 @@
 
 #define pi M_PI
 
+#define BEVEL_ANGLE_SINGLE 0.75f
+#define BEVEL_ANGLE_FULL 1.5f
+
 #define SWAP(a, b) \
 	do { \
 		typeof(a) temp = a; \
@@ -96,16 +99,25 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 			SWAP(bevelAngle1, bevelAngle2);
 		while (bevelAngle2 < bevelAngle1)
 			bevelAngle2 += pi * 2.0f;
-		addArc(pts[1].pos, bevelAngle1, bevelAngle2, pts[1].w / 2.0f, pts[1].color, user);
 		const float tAngle = vangle(vdivf(vadd(vdir(bevelAngle1), vdir(bevelAngle2)), 2.0f)) + pi;
 		const SPT_vec2 t = vadd(pts[1].pos, vmulf(vdir(tAngle), pts[1].w / 2.0f));
 		const SPT_vec2 l = vadd(pts[1].pos, vmulf(vdir(bevelAngle1), pts[1].w / 2.0f));
 		const SPT_vec2 r = vadd(pts[1].pos, vmulf(vdir(bevelAngle2), pts[1].w / 2.0f));
-		addQuad((SPT_quad){pts[1].pos, l, t, r}, pts[1].color, user);
-		// Draw 01
-		if(cross >= 0.0f)
+		const float bevelAngle = bevelAngle2 - bevelAngle1;
+		if(cross >= 0.0f) // Put last top and bot the right way around
 			SWAP(bot0, top0);
-		addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? r : l}, cavg(pts[0].color, pts[1].color), user);
+		if (bevelAngle < BEVEL_ANGLE_SINGLE) { // No bevel
+			addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? l : r}, cavg(pts[0].color, pts[1].color), user);
+		} else if (bevelAngle < BEVEL_ANGLE_FULL) { // Small bevel
+			addQuad((SPT_quad){l, l, t, r}, pts[1].color, user);
+			// Draw 01
+			addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? r : l}, cavg(pts[0].color, pts[1].color), user);
+		} else { // Full curved bevel
+			addArc(pts[1].pos, bevelAngle1, bevelAngle2, pts[1].w / 2.0f, pts[1].color, user);
+			addQuad((SPT_quad){pts[1].pos, l, t, r}, pts[1].color, user);
+			// Draw 01
+			addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? r : l}, cavg(pts[0].color, pts[1].color), user);
+		}
 		// Setup for next
 		top0 = t;
 		bot0 = cross > 0.0f ? l : r;
