@@ -2,7 +2,7 @@
 
 #include <math.h>
 
-#define pi M_PI
+#define PI 3.14159265358979323846
 
 #define BEVEL_ANGLE_SINGLE 0.75f
 #define BEVEL_ANGLE_FULL 1.5f
@@ -57,17 +57,17 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		return;
 	if (!getPt(&pts[1], user)) {
 		// Only 1 point
-		addArc(pts[0].pos, 0.0f, 2.0f * pi, pts[0].w / 2.0f, pts[0].color, user);
+		addArc(pts[0].pos, 0.0f, 2.0f * PI, pts[0].w / 2.0f, pts[0].color, user);
 		return;
 	}
 	if (!getPt(&pts[2], user)) {
 		// Only 2 points
 		const SPT_vec2 delta = vsub(pts[1].pos, pts[0].pos);
 		const float angle = atan2f(delta.y, delta.x);
-		addArc(pts[0].pos, angle + pi / 2.0f, angle + pi + pi / 2.0f, pts[0].w / 2.0f, pts[0].color, user);
-		addArc(pts[1].pos, angle - pi / 2.0f, angle + pi / 2.0f, pts[1].w / 2.0f, pts[1].color, user);
-		const SPT_vec2 perp1 = vmulf(vdir(angle + pi / 2.0f), pts[0].w / 2.0f);
-		const SPT_vec2 perp2 = vmulf(vdir(angle + pi / 2.0f), pts[1].w / 2.0f);
+		addArc(pts[0].pos, angle + PI / 2.0f, angle + PI + PI / 2.0f, pts[0].w / 2.0f, pts[0].color, user);
+		addArc(pts[1].pos, angle - PI / 2.0f, angle + PI / 2.0f, pts[1].w / 2.0f, pts[1].color, user);
+		const SPT_vec2 perp1 = vmulf(vdir(angle + PI / 2.0f), pts[0].w / 2.0f);
+		const SPT_vec2 perp2 = vmulf(vdir(angle + PI / 2.0f), pts[1].w / 2.0f);
 		addQuad((SPT_quad){
 			vadd(pts[1].pos, perp2),
 			vadd(pts[0].pos, perp1),
@@ -86,20 +86,20 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		const float a12 = vangle(v12);
 		if (i == 0) {
 			// Start cap
-			addArc(pts[0].pos, a01 + pi / 2.0f, a01 + pi + pi / 2.0f, pts[0].w / 2.0f, pts[0].color, user);
-			const SPT_vec2 perp = vmulf(vdir(a01 + pi / 2.0f), pts[0].w / 2.0f);
+			addArc(pts[0].pos, a01 + PI / 2.0f, a01 + PI + PI / 2.0f, pts[0].w / 2.0f, pts[0].color, user);
+			const SPT_vec2 perp = vmulf(vdir(a01 + PI / 2.0f), pts[0].w / 2.0f);
 			bot0 = vadd(pts[0].pos, perp);
 			top0 = vsub(pts[0].pos, perp);
 		}
 		const float cross = vcross(v02, v01); // Whether 1 is left of right of 02
-		float bevelAngle1 = a01 + (cross > 0.0f ? pi / -2.0f : pi / 2.0f) + pi;
-		float bevelAngle2 = a12 + (cross > 0.0f ? pi / 2.0f : pi / -2.0f);
+		float bevelAngle1 = a01 + (cross > 0.0f ? PI / -2.0f : PI / 2.0f) + PI;
+		float bevelAngle2 = a12 + (cross > 0.0f ? PI / 2.0f : PI / -2.0f);
 		// Make sure bevelAngle2 > bevelAngle1 and shortest arc
 		if (cross > 0.0f)
 			SWAP(float, bevelAngle1, bevelAngle2);
 		while (bevelAngle2 < bevelAngle1)
-			bevelAngle2 += pi * 2.0f;
-		const float tAngle = vangle(vdivf(vadd(vdir(bevelAngle1), vdir(bevelAngle2)), 2.0f)) + pi;
+			bevelAngle2 += PI * 2.0f;
+		const float tAngle = vangle(vdivf(vadd(vdir(bevelAngle1), vdir(bevelAngle2)), 2.0f)) + PI;
 		const SPT_vec2 t = vadd(pts[1].pos, vmulf(vdir(tAngle), pts[1].w / 2.0f));
 		const SPT_vec2 l = vadd(pts[1].pos, vmulf(vdir(bevelAngle1), pts[1].w / 2.0f));
 		const SPT_vec2 r = vadd(pts[1].pos, vmulf(vdir(bevelAngle2), pts[1].w / 2.0f));
@@ -127,12 +127,12 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		SPT_pt next;
 		if (!getPt(&next, user)) {
 			// Draw 12
-			const SPT_vec2 perp = vmulf(vdir(a12 + pi / 2.0f), pts[2].w / 2.0f);
+			const SPT_vec2 perp = vmulf(vdir(a12 + PI / 2.0f), pts[2].w / 2.0f);
 			const SPT_vec2 bot2 = vadd(pts[2].pos, perp);
 			const SPT_vec2 top2 = vsub(pts[2].pos, perp);
 			addQuad((SPT_quad){top0, bot0, bot2, top2}, cavg(pts[1].color, pts[2].color), user);
 			// Draw end cap
-			addArc(pts[2].pos, a12 - pi / 2.0f, a12 + pi / 2.0f, pts[2].w / 2.0f, pts[2].color, user);
+			addArc(pts[2].pos, a12 - PI / 2.0f, a12 + PI / 2.0f, pts[2].w / 2.0f, pts[2].color, user);
 			break;
 		};
 		pts[0] = pts[1];
