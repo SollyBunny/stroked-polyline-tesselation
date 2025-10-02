@@ -4,8 +4,8 @@
 
 #define PI 3.14159265358979323846
 
-#define BEVEL_ANGLE_SINGLE 0.75f
-#define BEVEL_ANGLE_FULL 1.5f
+#define BEVEL_ANGLE_SINGLE PI / 8
+#define BEVEL_ANGLE_FULL PI / 7
 
 #define SWAP(type, a, b) \
 	do { \
