@@ -145,10 +145,13 @@ int main() {
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				running = false;
-			} else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-				tris = !tris;
 			} else if (event.type == SDL_EVENT_MOUSE_MOTION) {
 				modifyLastPoint((SPT_vec2){event.button.x, event.button.y});
+			} else if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_C)
+					sptPtsNum = 0;
+				else if (event.key.key == SDLK_T)
+					tris = !tris;
 			}
 		}
 
@@ -165,8 +168,7 @@ int main() {
 		// Present (flip buffers)
 		SDL_RenderPresent(renderer);
 
-		// Delay a little to avoid busy loop (optional)
-		SDL_Delay(16);  // ~60 FPS cap
+		SDL_Delay(16);
 	}
 
 	SDL_Quit();
