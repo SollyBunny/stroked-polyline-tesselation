@@ -41,4 +41,38 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 #ifdef __cplusplus
 }
 #endif
+
+#ifdef __cplusplus
+
+#include <functional>
+using SPT_cb_get_pt_f = std::function<bool(SPT_pt* pt)>;
+using SPT_cb_add_tri_f = std::function<bool(SPT_tri tri, SPT_color color)>;
+using SPT_cb_add_quad_f = std::function<bool(SPT_quad quad, SPT_color color)>;
+using SPT_cb_add_arc_f = std::function<bool(SPT_vec2 pos, float a1, float a2, float r, SPT_color color)>;
+
+static inline void SPT_tris(SPT_cb_get_pt_f getPt, SPT_cb_add_tri_f addTri) {
+	using UserData = struct {
+		SPT_cb_get_pt_f getPt;
+		SPT_cb_add_tri_f addTri;
+	};
+	UserData userData = {getPt, addTri};
+	auto getPtOld = [](SPT_pt* pt, void* user) { return ((UserData *)user)->getPt(pt); };
+	auto addTriOld = [](SPT_tri tri, SPT_color color, void* user) { return ((UserData *)user)->addTri(tri, color); };
+	SPT_tris(getPtOld, addTriOld, &userData);
+}
+static inline void SPT_prims(SPT_cb_get_pt_f getPt, SPT_cb_add_quad_f addQuad, SPT_cb_add_arc_f addArc) {
+	using UserData = struct {
+		SPT_cb_get_pt_f getPt;
+		SPT_cb_add_quad_f addQuad;
+		SPT_cb_add_arc_f addArc;
+	};
+	UserData userData = {getPt, addQuad, addArc};
+	auto getPtOld = [](SPT_pt* pt, void* user) { return ((UserData *)user)->getPt(pt); };
+	auto addQuadOld = [](SPT_quad quad, SPT_color color, void* user) { return ((UserData *)user)->addQuad(quad, color); };
+	auto addQuadArc = [](SPT_vec2 pos, float a1, float a2, float r, SPT_color color, void* user) { return ((UserData *)user)->addArc(pos, a1, a2, r, color); };
+	SPT_prims(getPtOld, addQuadOld, addQuadArc, &userData);
+}
+
+#endif
+
 #endif
