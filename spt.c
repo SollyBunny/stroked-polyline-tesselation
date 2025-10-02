@@ -94,9 +94,10 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		const float cross = vcross(v02, v01); // Whether 1 is left of right of 02
 		float bevelAngle1 = a01 + (cross > 0.0f ? PI / -2.0f : PI / 2.0f) + PI;
 		float bevelAngle2 = a12 + (cross > 0.0f ? PI / 2.0f : PI / -2.0f);
-		// Make sure bevelAngle2 > bevelAngle1 and shortest arc
-		if (cross > 0.0f)
-			SWAP(float, bevelAngle1, bevelAngle2);
+		if (cross > 0.0f) {
+			SWAP(float, bevelAngle1, bevelAngle2); // Make sure bevelAngle2 > bevelAngle1 and shortest arc
+			SWAP(SPT_vec2, bot0, top0); // Put last top and bot the right way around
+		}
 		while (bevelAngle2 < bevelAngle1)
 			bevelAngle2 += PI * 2.0f;
 		const float tAngle = vangle(vdivf(vadd(vdir(bevelAngle1), vdir(bevelAngle2)), 2.0f)) + PI;
@@ -104,8 +105,6 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		const SPT_vec2 l = vadd(pts[1].pos, vmulf(vdir(bevelAngle1), pts[1].w / 2.0f));
 		const SPT_vec2 r = vadd(pts[1].pos, vmulf(vdir(bevelAngle2), pts[1].w / 2.0f));
 		const float bevelAngle = bevelAngle2 - bevelAngle1;
-		if(cross > 0.0f) // Put last top and bot the right way around
-			SWAP(SPT_vec2, bot0, top0);
 		if (bevelAngle < BEVEL_ANGLE_SINGLE) { // No bevel
 			addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? l : r}, cavg(pts[0].color, pts[1].color), user);
 		} else if (bevelAngle < BEVEL_ANGLE_FULL) { // Small bevel
