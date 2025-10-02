@@ -30,7 +30,7 @@ typedef struct {
 	SPT_color color;
 } SPT_pt;
 
-typedef bool (*SPT_cb_get_pt)(SPT_pt *pt, void* user);
+typedef bool (*SPT_cb_get_pt)(SPT_pt* pt, void* user);
 typedef bool (*SPT_cb_add_tri)(SPT_tri tri, SPT_color color, void* user);
 typedef bool (*SPT_cb_add_quad)(SPT_quad quad, SPT_color color, void* user);
 typedef bool (*SPT_cb_add_arc)(SPT_vec2 pos, float a1, float a2, float r, SPT_color color, void* user);
