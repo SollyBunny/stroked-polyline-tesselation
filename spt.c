@@ -104,7 +104,7 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		const SPT_vec2 l = vadd(pts[1].pos, vmulf(vdir(bevelAngle1), pts[1].w / 2.0f));
 		const SPT_vec2 r = vadd(pts[1].pos, vmulf(vdir(bevelAngle2), pts[1].w / 2.0f));
 		const float bevelAngle = bevelAngle2 - bevelAngle1;
-		if(cross >= 0.0f) // Put last top and bot the right way around
+		if(cross > 0.0f) // Put last top and bot the right way around
 			SWAP(bot0, top0);
 		if (bevelAngle < BEVEL_ANGLE_SINGLE) { // No bevel
 			addQuad((SPT_quad){top0, bot0, t, cross > 0.0f ? l : r}, cavg(pts[0].color, pts[1].color), user);
@@ -121,7 +121,7 @@ void SPT_prims(SPT_cb_get_pt getPt, SPT_cb_add_quad addQuad, SPT_cb_add_arc addA
 		// Setup for next
 		top0 = t;
 		bot0 = cross > 0.0f ? l : r;
-		if(cross < 0.0f)
+		if(cross <= 0.0f)
 			SWAP(bot0, top0);
 		// Read next point
 		SPT_pt next;
