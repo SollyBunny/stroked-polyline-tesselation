@@ -1,3 +1,5 @@
+// https://github.com/SollyBunny/stroked-polyline-tesselation
+
 #ifndef STROKED_POLYLINE_TESSELATION_H
 #define STROKED_POLYLINE_TESSELATION_H
 #ifdef __cplusplus
